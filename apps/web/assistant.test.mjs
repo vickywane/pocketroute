@@ -84,6 +84,28 @@ test("a closed section avoids just that stretch", () => {
   for (const plan of plans) for (const leg of plan.legs) assert.ok(!(leg.lineId === "northern" && leg.stops.includes(id("Mornington Crescent"))));
 });
 
+test("a question about a line's service is a live-info question", () => {
+  for (const text of ["Is the Central line running?", "are the trains running", "is the Victoria line open"]) {
+    const turn = keywordParse(text, matcher);
+    assert.ok(turn.asksForUnavailableInfo, text);
+    assert.equal(turn.line, null, text);
+    assert.deepEqual(turn.closedLines, [], text);
+  }
+  assert.ok(!keywordParse("the Northern line isn't running", matcher).asksForUnavailableInfo);
+});
+
+test("a closure clause after your own station doesn't close it", () => {
+  const turn = keywordParse("At Camden, no trains between Camden and Euston, need Warren St step-free", matcher);
+  assert.deepEqual(turn.closedStations, []);
+  assert.equal(turn.closedSections.length, 1);
+  const planned = planTurn(turn, {}, matcher);
+  assert.equal(planned.origin, id("Camden Town"));
+  assert.equal(planned.destination, id("Warren Street"));
+  assert.equal(planned.question, null);
+  assert.deepEqual(keywordParse("Bank is shut", matcher).closedStations, ["bank"]);
+  assert.deepEqual(keywordParse("Bank closed", matcher).closedStations, ["bank"]);
+});
+
 test("a closed station is never a change or a stop", () => {
   const planned = planTurn(keywordParse("Bank is shut", matcher), { origin: id("Liverpool Street"), destination: id("London Bridge") }, matcher);
   assert.ok(planned.avoidStations.has(id("Bank")));

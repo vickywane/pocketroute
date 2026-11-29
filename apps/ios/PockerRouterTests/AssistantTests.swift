@@ -69,6 +69,26 @@ struct KeywordParserTests {
         #expect(parser.parse("avoid Bank please").closedStations == ["bank"])
     }
 
+    @Test func aQuestionAboutALinesServiceIsALiveInfoQuestion() {
+        for text in ["Is the Central line running?", "are the trains running", "is the Victoria line open"] {
+            let turn = parser.parse(text)
+            #expect(turn.asksForUnavailableInfo, "\(text)")
+            #expect(turn.line == nil, "\(text)")
+            #expect(turn.closedLines.isEmpty, "\(text)")
+        }
+        #expect(!parser.parse("the Northern line isn't running").asksForUnavailableInfo)
+    }
+
+    @Test func aClosureClauseAfterYourOwnStationDoesNotCloseIt() {
+        let turn = parser.parse("At Camden, no trains between Camden and Euston, need Warren St step-free")
+        #expect(turn.closedStations.isEmpty)
+        #expect(turn.closedSections.count == 1)
+        #expect(turn.currentStation != nil)
+        #expect(turn.destination != nil)
+        #expect(parser.parse("Bank is shut").closedStations == ["bank"])
+        #expect(parser.parse("Bank closed").closedStations == ["bank"])
+    }
+
     @Test func quickRepliesMapToFlags() {
         #expect(parser.parse("Train is moving again").trainMoving)
         #expect(parser.parse("Branch isn’t running").currentRouteBlocked)

@@ -68,6 +68,10 @@ struct KeywordParser: Sendable {
 
     private static let closureWords = ["closed", "not running", "isnt running", "arent running", "no service", "no trains",
                                        "suspended", "shut", "part closure", "out of service", "not working"]
+    /// "At Camden, no trains between…": closure words that start a new clause aren't about the station before them.
+    private static let clauseWords: Set<String> = ["between", "to", "from", "towards", "via"]
+    /// "Is the Central line running?": a question about live service.
+    private static let liveQuestion = #"\b(is|are) (the )?([a-z]+ ){0,3}(line|lines|train|trains|service|branch|it|they) (running|open|working)\b"#
 
     /// Whether the message reports anything closed or to avoid at all.
     static func reportsClosure(_ text: String) -> Bool {
@@ -113,7 +117,8 @@ struct KeywordParser: Sendable {
         }
         if hasAny(["when will", "how long will", "how long until", "delay", "delays", "is there a service", "status",
                    "which platform", "what platform", "platform number", "which exit", "what exit", "live", "next train",
-                   "is it running", "are they running", "running normally", "good service"]) {
+                   "is it running", "are they running", "running normally", "good service"])
+            || normal.range(of: Self.liveQuestion, options: .regularExpression) != nil {
             turn.asksForUnavailableInfo = true
         }
 
@@ -145,7 +150,15 @@ struct KeywordParser: Sendable {
             let cue = before(mention)
             let last = cue.last
             let nextWords = after(mention)
-            let closedHere = Self.closureWords.contains { nextWords.hasPrefix($0) || nextWords.hasPrefix("is \($0)") || nextWords.hasPrefix("station is \($0)") }
+            func closedAfter(_ prefix: String) -> Bool {
+                Self.closureWords.contains { word in
+                    let phrase = prefix + word
+                    guard nextWords.hasPrefix(phrase) else { return false }
+                    let following = nextWords.dropFirst(phrase.count).split(separator: " ").first.map(String.init) ?? ""
+                    return !Self.clauseWords.contains(following)
+                }
+            }
+            let closedHere = closedAfter("") || closedAfter("is ") || closedAfter("station is ")
                 || last == "avoid" || cue.suffix(2) == ["not", "via"] || last == "avoiding"
             if closedHere {
                 turn.closedStations.append(name(mention))

@@ -198,6 +198,10 @@ export function mergeTurns(model, keywords) {
 
 const CLOSURE_WORDS = ["closed", "not running", "isnt running", "arent running", "no service", "no trains",
   "suspended", "shut", "part closure", "out of service", "not working"];
+// "At Camden, no trains between…": closure words that start a new clause aren't about the station before them.
+const CLAUSE_WORDS = ["between", "to", "from", "towards", "via"];
+// "Is the Central line running?": a question about live service.
+const LIVE_QUESTION = /\b(is|are) (the )?([a-z]+ ){0,3}(line|lines|train|trains|service|branch|it|they) (running|open|working)\b/;
 
 export function keywordParse(text, matcher) {
   const normal = expandStreet(normalise(text));
@@ -220,7 +224,7 @@ export function keywordParse(text, matcher) {
   if (hasAny(["fewer changes", "fewest changes", "less changes", "no changes", "without changing", "direct", "one train"])) turn.fewerChanges = true;
   if (hasAny(["when will", "how long will", "how long until", "delay", "delays", "is there a service", "status",
     "which platform", "what platform", "platform number", "which exit", "what exit", "live", "next train",
-    "is it running", "are they running", "running normally", "good service"])) turn.asksForUnavailableInfo = true;
+    "is it running", "are they running", "running normally", "good service"]) || LIVE_QUESTION.test(normal)) turn.asksForUnavailableInfo = true;
 
   const mentions = matcher.mentions(text);
   const lines = matcher.lineMentions(text, mentions);
@@ -243,7 +247,9 @@ export function keywordParse(text, matcher) {
     const last = cue.at(-1) ?? "";
     const nextWords = words.slice(m.end, m.end + 4).join(" ");
     const lastTwo = cue.slice(-2).join(" ");
-    const closedHere = CLOSURE_WORDS.some(w => nextWords.startsWith(w) || nextWords.startsWith(`is ${w}`) || nextWords.startsWith(`station is ${w}`))
+    const closedAfter = prefix => CLOSURE_WORDS.some(w => nextWords.startsWith(prefix + w)
+      && !CLAUSE_WORDS.includes(nextWords.slice((prefix + w).length).trim().split(" ")[0]));
+    const closedHere = closedAfter("") || closedAfter("is ") || closedAfter("station is ")
       || last === "avoid" || last === "avoiding" || lastTwo === "not via";
     if (closedHere) turn.closedStations.push(name(m));
     else if (last === "towards" || last === "via") continue;
