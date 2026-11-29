@@ -1,7 +1,7 @@
-// Bump CACHE_VERSION whenever the shell's file list changes. Contents update
+// Bump CACHE_VERSION whenever the shell's file list changes, or to push a fix to every client at once. Contents update
 // on their own: cached files are served immediately and refreshed in the
 // background, so users get new code on the next launch.
-const CACHE_VERSION = "v19";
+const CACHE_VERSION = "v20";
 const CACHE = `pocketroute-${CACHE_VERSION}`;
 const SHELL = ["/", "/index.html", "/styles.css", "/flow-overrides.css", "/app.js", "/route-engine.js", "/assistant.js", "/firebase-ai.js",
   "/manifest.webmanifest", "/icon.svg", "/data/london-underground-network-v1.json"];
@@ -40,7 +40,8 @@ self.addEventListener("fetch", event => {
 
   // Everything else: serve the cached copy now, refresh it in the background.
   event.respondWith(caches.match(request).then(cached => {
-    const network = fetch(request).then(response => { cachePut(request, response.clone()); return response; });
+    // no-cache revalidates with the server, so the refresh never re-reads an hour-old HTTP-cached copy.
+    const network = fetch(request, { cache: "no-cache" }).then(response => { cachePut(request, response.clone()); return response; });
     if (cached) { event.waitUntil(network.catch(() => {})); return cached; }
     return network;
   }));
