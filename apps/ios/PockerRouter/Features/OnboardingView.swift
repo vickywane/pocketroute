@@ -196,7 +196,7 @@ struct OnboardingView: View {
                 InsetDivider(leading: 64)
                 row("mic", title: "Voice input", detail: "Speech is recognised on this iPhone")
                 InsetDivider(leading: 64)
-                row("sparkles", title: "AI understanding", detail: "Not in this version yet. Quick replies work instead.")
+                row("sparkles", title: "AI understanding", detail: "Apple Intelligence on this iPhone, Gemini when online")
             }
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
         }
