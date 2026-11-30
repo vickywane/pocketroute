@@ -1,5 +1,15 @@
 # PocketRoute
 
+[![PocketRoute demo video](https://img.youtube.com/vi/8tkbAD1wLN8/maxresdefault.jpg)](https://youtu.be/8tkbAD1wLN8)
+
+## Inspiration
+
+This project was inspired by the many scenarios when I rode the London underground tubes to work, and the train had to suddenly terminate, and I needed a new way to route myself to another station in order to complete my journey. Other navigation apps such as Google and Apple Maps don't work when offline, and even when the journey is already set, you cannot find another route without the internet.
+
+Many deep Tube stations and tunnels in London and around the world have no usable signal. In this situation, people can struggle to read and understand the map on the wall or ask a stranger for help navigating. I want to solve this problem using Firebase on-device AI inference!
+
+## About
+
 An AI-powered re-routing assistant for London Underground passengers who suddenly lose signal. When a train is held, terminates early, or a line closes while you are underground, PocketRoute helps you work out another way to your destination, even with no mobile data.
 
 PocketRoute is not a replacement for Citymapper, Google Maps or TfL Go. You plan your journey however you normally do. PocketRoute is the thing you open when that plan breaks and you can't get online to fix it.
