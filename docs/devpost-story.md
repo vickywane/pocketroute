@@ -73,9 +73,18 @@ TfL open data has no timetabled run times. We estimate each ride from its distan
 
 ## Accomplishments that we are proud of
 
-- The app works with no signal from start to end. If no AI model can run, keyword rules and taps still give routes.
-- The AI does not invent a station, a route, or a service status.
-- Both apps (iPhone and web) use the same route rules and the same tests.
+We built two apps in 20 days (11 to 30 November). Both apps work with no signal.
+
+The whole Tube network fits on the phone. The saved map has these parts:
+
+- 272 stations on 11 lines.
+- 79 service patterns, so the app knows each branch, for example the Charing Cross and Bank branches of the Northern line.
+- 2,149 track segments and 83 interchanges.
+- 295 lifts and 92 step-free interchanges from TfL data, for step-free routes.
+
+The file is 2.4 MB, or 172 KB when compressed. The app saves it one time, and then it works offline.
+
+The AI has a time limit. Each model gets 6 seconds on iPhone and 8 seconds on the web. If the model is slow or cannot run, keyword rules read the message. As a result, the passenger always gets an answer, and a tap on a quick reply gets an answer at once.
 
 We measured the AI. We wrote 30 test messages and scored each field. If a reader added a station that the passenger did not say, that message failed.
 
@@ -83,7 +92,13 @@ We measured the AI. We wrote 30 test messages and scored each field. If a reader
 | --- | --- |
 | Keyword rules | 29/30 |
 | Apple Intelligence on device | 29/30 (22/30 before our grounding rules) |
-| Gemini through Firebase AI Logic | 29/30 |
+| Gemini through Firebase AI Logic | 29/30 (11/30 before we fixed its output type) |
+
+Our grounding rules raised the Apple Intelligence score from 22 to 29. For Gemini, a new output type raised the score from 11 to 29.
+
+We have 73 automated tests: 56 for the iPhone app and 17 for the web app. The two route engines share the same speed and change-time values, and both apps pass the same route tests. For example, both apps give the same three routes from Camden Town to Warren Street. The routes are 9 minutes on the Northern line, 14 minutes with a change at Euston, and a 26-minute walk.
+
+We tested the app on the 30 messages and also by hand. This testing found two wrong readings in our keyword rules. We corrected both before the deadline and added a test for each.
 
 ## What we learned
 
